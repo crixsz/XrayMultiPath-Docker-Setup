@@ -13,8 +13,10 @@ RUN apt-get update && apt-get install -y \
     passwd \
     && rm -rf /var/lib/apt/lists/*
 
-# Install Xray-core manually
-RUN apt-get update && apt-get install -y unzip &&     curl -L https://github.com/XTLS/Xray-core/releases/download/v1.5.0/Xray-linux-64.zip -o /tmp/xray.zip &&     unzip /tmp/xray.zip -d /tmp/xray &&     mv /tmp/xray/xray /usr/local/bin/xray &&     rm -rf /tmp/xray.zip /tmp/xray &&     apt-get remove -y unzip &&     apt-get autoremove -y &&     rm -rf /var/lib/apt/lists/*
+# Install Dharak custom Xray core (supports multipath, vision and httpupgrade)
+RUN curl -fL https://raw.githubusercontent.com/crixsz/XrayMultiPath-SSH-WS/main/Xray/xray.linux.64bit -o /usr/local/bin/xray && \
+    chmod +x /usr/local/bin/xray && \
+    /usr/local/bin/xray version
 
 # Create log directory for Xray
 RUN mkdir -p /var/log/xray && \

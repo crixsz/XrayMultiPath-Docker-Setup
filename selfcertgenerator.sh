@@ -6,6 +6,8 @@ set -euo pipefail
 # This script helps you generate free SSL certificates using acme.sh and ZeroSSL
 # =============================================================================
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
 # Colors for better output
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -114,7 +116,7 @@ if ! command_exists acme.sh && [ ! -f "$HOME/.acme.sh/acme.sh" ]; then
     
     if [[ $install_acme =~ ^[Yy] ]]; then
         print_info "Installing acme.sh..."
-        if ! curl https://get.acme.sh | sh; then
+        if ! curl https://get.acme.sh | sh -s -- --no-cron; then
             print_error "Failed to install acme.sh. Please check your internet connection and try again."
             exit 1
         fi
@@ -153,6 +155,7 @@ while true; do
     fi
 done
 
+echo "$domain" > "$SCRIPT_DIR/.acme_domain"
 print_success "Domain set to: $domain"
 echo
 
@@ -289,6 +292,20 @@ fi
 # Set proper permissions
 chmod 600 ./xray-certs/xray.key
 chmod 644 ./xray-certs/xray.crt
+
+# Set up auto-renewal
+print_info "Setting up auto-renewal..."
+chmod +x "$SCRIPT_DIR/renew_certs.sh"
+if command_exists crontab; then
+    if ! crontab -l 2>/dev/null | grep -q "renew_certs.sh"; then
+        (crontab -l 2>/dev/null || true; echo "0 3 1 * * \"$SCRIPT_DIR/renew_certs.sh\"") | crontab -
+        print_success "Monthly renewal cron added (1st of each month at 3am)"
+    else
+        print_info "Renewal cron already exists, skipping"
+    fi
+else
+    print_warning "crontab not found; skipping automatic renewal cron setup"
+fi
 
 # Success message
 echo

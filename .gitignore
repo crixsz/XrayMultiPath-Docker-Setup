@@ -1,1 +1,4 @@
 .env
+.acme_domain
+.acme_renew.log
+xray-certs/

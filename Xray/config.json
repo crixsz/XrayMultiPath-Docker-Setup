@@ -21,7 +21,7 @@
         "clients": [
           {
             "id": "b654d3a9-ffaf-42ae-9ace-39aaf74775a2",
-            "flow": "xtls-rprx-direct",
+            "flow": "xtls-rprx-vision",
             "level": 0,
             "email": ""
           }
@@ -51,11 +51,9 @@
       },
       "streamSettings": {
         "network": "tcp",
-        "security": "xtls",
-        "xtlsSettings": {
-          "alpn": [
-            "http/1.1"
-          ],
+        "security": "tls",
+        "tlsSettings": {
+          "alpn": ["http/1.1"],
           "certificates": [
             {
               "certificateFile": "/root/xray.crt",
@@ -150,6 +148,36 @@
       }
     },
     {
+      "listen": "127.0.0.1",
+      "port": 800,
+      "protocol": "vless",
+      "settings": {
+        "clients": [
+          {
+            "id": "vlessaku",
+            "level": 0,
+            "email": "2022@gmail.com"
+          }
+        ],
+        "decryption": "none"
+      },
+      "streamSettings": {
+        "network": "httpupgrade",
+        "security": "none",
+        "httpupgradeSettings": {
+          "path": "/httpupgrade"
+        }
+      },
+      "sniffing": {
+        "enabled": true,
+        "destOverride": [
+          "http",
+          "tls",
+          "quic"
+        ]
+      }
+    },
+    {
       "port": 1310,
       "listen": "127.0.0.1",
       "protocol": "trojan",
@@ -227,34 +255,31 @@
         "outboundTag": "blocked"
       },
       {
-        "inboundTag": [
-          "api"
-        ],
+        "inboundTag": ["api"],
         "outboundTag": "api",
         "type": "field"
       },
       {
         "type": "field",
         "outboundTag": "blocked",
-        "protocol": [
-          "bittorrent"
-        ]
+        "protocol": ["bittorrent"]
       },
       {
         "type": "field",
-        "domain": [
-          "google.com"
-        ],
+        "domain": ["google.com"],
         "network": "udp,tcp",
         "outboundTag": "Freedom"
+      },
+      {
+        "type": "field",
+        "network": "udp,tcp",
+        "outboundTag": "warp"
       }
     ]
   },
   "stats": {},
   "api": {
-    "services": [
-      "StatsService"
-    ],
+    "services": ["StatsService"],
     "tag": "api"
   },
   "policy": {

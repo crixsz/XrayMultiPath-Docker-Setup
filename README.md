@@ -107,3 +107,36 @@ The `xray-nginx` container also runs Dropbear SSH (bound to local port 69) behin
 - **Password:** `aku`
 
 Port 69 is not exposed outside the container; connections must go through Nginx on port 80/443.
+
+## HTTPUpgrade (STRX) VLESS
+
+The deployment uses the Dharak custom Xray core and includes VLESS over HTTPUpgrade. Nginx proxies the paths to the local Xray inbounds:
+
+- **WARP route:** path `/httpupgrade` (port 80/443) -> `127.0.0.1:800`, client id `vlessaku`
+- **Direct route:** path `/httpupgrade-direct` (port 80/443) -> `127.0.0.1:900`, client id `vlessaku`
+
+## Certificate Auto-Renewal
+
+`selfcertgenerator.sh` saves the domain in `.acme_domain` and installs a monthly cron job that runs `renew_certs.sh`. The renewal script stops the `xray-nginx` container while `acme.sh` renews the certificate, then starts it again.
+
+```mermaid
+flowchart TD
+    A["Run selfcertgenerator.sh"] --> B["Validate domain & email"]
+    B --> C["Save domain to .acme_domain"]
+    C --> D["Issue certificate with acme.sh (standalone)"]
+    D --> E["Install xray.crt & xray.key to ./xray-certs/"]
+    E --> F["Install monthly cron job (1st of month, 03:00)"]
+
+    F -.->|Time passes / cron triggers| G["renew_certs.sh"]
+    G --> H{"Domain found in .acme_domain?"}
+    H -- "No" --> I["Log error to .acme_renew.log and exit"]
+    H -- "Yes" --> J["Log renewal start"]
+    J --> K["docker compose stop xray-nginx"]
+    K --> L["acme.sh --renew --force"]
+    L --> M{"Renewal successful?"}
+    M -- "Yes" --> N["acme.sh installs renewed certs to ./xray-certs/"]
+    M -- "No" --> O["Log renewal failed"]
+    N --> P["docker compose start xray-nginx"]
+    O --> P
+    P --> Q["Container picks up renewed certs"]
+```
