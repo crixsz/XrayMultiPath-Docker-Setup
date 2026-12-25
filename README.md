@@ -96,3 +96,14 @@ trojan://trojanaku@your.domain.com:80?security=&type=ws&path=/direct-trojan&host
 ```
 vless://5d871382-b2ec-4d82-b5b8-712498a348e5@your.domain.com:80?security=&type=ws&path=/direct-vless&host=your.domain.com&encryption=none
 ```
+
+## SSH-WS Configuration
+
+The `xray-nginx` container also runs Dropbear SSH (bound to local port 69) behind `ws-stunnel` (local port 700). Nginx proxies the root path `/` to it, so SSH-over-WebSocket is available on the same ports as the proxy:
+
+- **Path:** `/`
+- **Port:** `80` (or `443` via the Xray fallback)
+- **Username:** `aku`
+- **Password:** `aku`
+
+Port 69 is not exposed outside the container; connections must go through Nginx on port 80/443.

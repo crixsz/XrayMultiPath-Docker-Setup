@@ -1,10 +1,17 @@
 #!/bin/bash
+set -euo pipefail
 
 # Wait for the WARP service to be ready
 # while [ ! -S /var/run/warp.sock ]; do
 #     echo "Waiting for WARP service..."
 #     sleep 1
 # done
+
+# Start SSH-WS tunnel (forwards WebSocket connections to dropbear)
+python3 /usr/local/bin/websocket/ws-stunnel &
+
+# Start Dropbear SSH on local port 69 (only reachable via ws-stunnel)
+/usr/sbin/dropbear -p 127.0.0.1:69 -R
 
 # Start Nginx in the background
 nginx -g 'daemon off;' &

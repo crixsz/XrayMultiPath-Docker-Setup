@@ -1,8 +1,9 @@
 #!/bin/bash
+set -euo pipefail
 
 # Function to display the menu
 show_menu() {
-    clear
+    clear 2>/dev/null || true
     echo "====================================="
     echo "  XrayMultiPath Docker Management  "
     echo "====================================="

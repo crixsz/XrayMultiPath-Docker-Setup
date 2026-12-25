@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # =============================================================================
 # SSL Certificate Generator - User Friendly Version
@@ -50,11 +51,15 @@ validate_email() {
 # Function to check if port 80 is available
 check_port_80() {
     if command_exists netstat; then
-        if netstat -tlnp 2>/dev/null | grep -q ":80 "; then
+        local output
+        output=$(netstat -tlnp 2>/dev/null || true)
+        if grep -q ":80 " <<< "$output"; then
             return 1
         fi
     elif command_exists ss; then
-        if ss -tlnp 2>/dev/null | grep -q ":80 "; then
+        local output
+        output=$(ss -tlnp 2>/dev/null || true)
+        if grep -q ":80 " <<< "$output"; then
             return 1
         fi
     fi
@@ -109,8 +114,7 @@ if ! command_exists acme.sh && [ ! -f "$HOME/.acme.sh/acme.sh" ]; then
     
     if [[ $install_acme =~ ^[Yy] ]]; then
         print_info "Installing acme.sh..."
-        curl https://get.acme.sh | sh
-        if [ $? -ne 0 ]; then
+        if ! curl https://get.acme.sh | sh; then
             print_error "Failed to install acme.sh. Please check your internet connection and try again."
             exit 1
         fi
@@ -194,9 +198,9 @@ fi
 
 # Check if domain resolves to this server
 print_info "Checking if $domain points to this server..."
-server_ip=$(curl -s ifconfig.me 2>/dev/null || curl -s icanhazip.com 2>/dev/null)
+server_ip=$(curl -s ifconfig.me 2>/dev/null || curl -s icanhazip.com 2>/dev/null || true)
 if [ -n "$server_ip" ]; then
-    domain_ip=$(dig +short "$domain" 2>/dev/null | tail -n1)
+    domain_ip=$(dig +short "$domain" 2>/dev/null | tail -n1 || true)
     if [ "$server_ip" = "$domain_ip" ]; then
         print_success "Domain correctly points to this server ($server_ip)"
     else
@@ -236,8 +240,7 @@ print_info "Cleaning up any existing certificates..."
 
 # Register account
 print_info "Registering account with ZeroSSL..."
-~/.acme.sh/acme.sh --register-account -m "$email" --server zerossl
-if [ $? -ne 0 ]; then
+if ! ~/.acme.sh/acme.sh --register-account -m "$email" --server zerossl; then
     print_error "Failed to register account with ZeroSSL."
     exit 1
 fi
@@ -246,8 +249,7 @@ fi
 print_info "Checking certificate directory..."
 if [ ! -d "./xray-certs" ]; then
     print_info "Creating ./xray-certs directory..."
-    mkdir -p ./xray-certs
-    if [ $? -ne 0 ]; then
+    if ! mkdir -p ./xray-certs; then
         print_error "Could not create the ./xray-certs directory."
         exit 1
     fi
@@ -259,13 +261,12 @@ fi
 # Issue the certificate
 print_info "Issuing SSL certificate..."
 print_warning "This may take a few minutes. Please be patient..."
-~/.acme.sh/acme.sh --issue --ecc -d "$domain" --standalone --force
-if [ $? -ne 0 ]; then
+if ! ~/.acme.sh/acme.sh --issue --ecc -d "$domain" --standalone --force; then
     print_error "Certificate issuance failed!"
     print_warning "Running with debug information to help diagnose the issue..."
     echo
     print_info "Attempting to get more detailed error information:"
-    ~/.acme.sh/acme.sh --issue --ecc -d "$domain" --standalone --force --debug 2>&1 | tail -20
+    ~/.acme.sh/acme.sh --issue --ecc -d "$domain" --standalone --force --debug 2>&1 | tail -20 || true
     echo
     print_info "Common causes and solutions:"
     print_info "• Domain is not pointing to this server - Check DNS settings"
@@ -278,10 +279,9 @@ fi
 
 # Install the certificate
 print_info "Installing certificate to ./xray-certs/..."
-~/.acme.sh/acme.sh --install-cert --ecc -d "$domain" \
+if ! ~/.acme.sh/acme.sh --install-cert --ecc -d "$domain" \
 --fullchain-file ./xray-certs/xray.crt \
---key-file ./xray-certs/xray.key
-if [ $? -ne 0 ]; then
+--key-file ./xray-certs/xray.key; then
     print_error "Certificate installation failed."
     exit 1
 fi

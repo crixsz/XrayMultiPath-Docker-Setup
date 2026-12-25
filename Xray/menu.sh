@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # Ask for user input
 read -p "Enter username: " username
