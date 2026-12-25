@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 220" width="960" height="220" role="img" aria-label="XrayMultiPath Docker logo">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f172a"/>
+      <stop offset="1" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#38bdf8"/>
+      <stop offset="1" stop-color="#818cf8"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="220" rx="36" fill="url(#bg)"/>
+  <g transform="translate(40 32)">
+    <rect width="156" height="156" rx="34" fill="#111c33" stroke="url(#accent)" stroke-width="6"/>
+    <path d="M38 42h24l14 24 14-24h18l-23 37 24 37h-18l-15-24-15 24H43l24-37z" fill="#f8fafc"/>
+  </g>
+  <text x="230" y="104" font-family="Arial, Helvetica, sans-serif" font-size="52" font-weight="700" fill="#f8fafc">XrayMultiPath</text>
+  <text x="232" y="146" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="600" letter-spacing="4" fill="url(#accent)">DOCKER DEPLOYMENT</text>
+  <rect x="232" y="166" width="186" height="30" rx="15" fill="#38bdf8"/>
+  <text x="325" y="187" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#0f172a">LINUX ONLY</text>
+</svg>
